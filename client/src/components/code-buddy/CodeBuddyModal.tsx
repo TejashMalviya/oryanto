@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
 import { useCodeBuddy } from "@/context/CodeBuddyContext"
-import { LuTerminal, LuX, LuKey, LuFileText, LuCompass, LuCode } from "react-icons/lu"
+import { LuTerminal, LuX, LuFileText, LuCompass, LuCode } from "react-icons/lu"
 import toast from "react-hot-toast"
 
 import { useProctor } from "@/context/ProctorContext"
@@ -17,8 +17,6 @@ export const CodeBuddyModal: React.FC = () => {
         setProblemTitle,
         problemStatement,
         setProblemStatement,
-        geminiApiKey,
-        setGeminiApiKey,
         suggestionType,
         setSuggestionType,
         setIsEnabled,
@@ -34,24 +32,21 @@ export const CodeBuddyModal: React.FC = () => {
 
     const [tempTitle, setTempTitle] = useState(problemTitle)
     const [tempStatement, setTempStatement] = useState(problemStatement)
-    const [tempKey, setTempKey] = useState(geminiApiKey)
     const [tempType, setTempType] = useState<"code" | "hint">(suggestionType)
 
     useEffect(() => {
         if (isModalOpen) {
             setTempTitle(problemTitle)
             setTempStatement(problemStatement)
-            setTempKey(geminiApiKey)
             setTempType(suggestionType)
         }
-    }, [isModalOpen, problemTitle, problemStatement, geminiApiKey, suggestionType])
+    }, [isModalOpen, problemTitle, problemStatement, suggestionType])
 
     if (!isModalOpen || (isUserCandidate && isInterviewSession && aiDisabled)) return null
 
     const handleSave = () => {
         setProblemTitle(tempTitle.trim() || "Active Problem")
         setProblemStatement(tempStatement.trim())
-        setGeminiApiKey(tempKey.trim())
         setSuggestionType(tempType)
         setIsEnabled(true)
         setIsModalOpen(false)
@@ -151,24 +146,6 @@ export const CodeBuddyModal: React.FC = () => {
                             </div>
                         </button>
                     </div>
-                </div>
-
-                {/* Gemini API Key */}
-                <div className="flex flex-col gap-1.5">
-                    <div className="flex justify-between items-center">
-                        <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
-                            <LuKey size={12} />
-                            <span>Gemini API Key (Optional)</span>
-                        </label>
-                        <span className="text-[11px] text-zinc-500">Uses server default when empty</span>
-                    </div>
-                    <input
-                        type="password"
-                        value={tempKey}
-                        onChange={(e) => setTempKey(e.target.value)}
-                        placeholder="AIzaSy... (optional personal key)"
-                        className="w-full rounded-lg bg-white border-2 border-zinc-900 px-3.5 py-2 text-xs text-zinc-950 placeholder-zinc-400 focus:outline-none"
-                    />
                 </div>
 
                 {/* Footer Buttons */}

@@ -11,6 +11,14 @@ import path from "path"
 import os from "os"
 import crypto from "crypto"
 import {
+	createRateLimiter,
+	getAllowedOrigins,
+	getSandboxedProcessEnv,
+	isOriginAllowed,
+	sanitizeJavaClassName,
+	securityHeadersMiddleware,
+} from "./utils/security"
+import {
 	createArena,
 	joinArena,
 	leaveArena,
@@ -136,6 +144,9 @@ function getJavaBinaries(): { java: string; javac: string } {
 	return { java: "java", javac: "javac" }
 }
 
+const EXECUTION_TIMEOUT_MS = 10_000
+const MAX_OUTPUT_BYTES = 256 * 1024
+
 async function runLocalCode(language: string, sourceFile: string, stdin = "") {
 	const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "oryanto-"))
 	const extension = runtimeFileExtensions[language]
@@ -151,21 +162,43 @@ async function runLocalCode(language: string, sourceFile: string, stdin = "") {
 			const child = spawn(command, args, {
 				cwd: tempDir,
 				shell: process.platform === "win32",
+				env: getSandboxedProcessEnv(),
 			})
 
 			let stdout = ""
 			let stderr = ""
+			let settled = false
+
+			const finish = (res: RunResponse) => {
+				if (settled) return
+				settled = true
+				clearTimeout(timeoutId)
+				resolve(res)
+			}
+
+			const timeoutId = setTimeout(() => {
+				try {
+					child.kill("SIGKILL")
+				} catch {
+					// ignore kill failure
+				}
+				finish(buildRunResponse(stdout, `${stderr}\nExecution timed out (10s limit).`.trim(), 124, "SIGKILL"))
+			}, EXECUTION_TIMEOUT_MS)
 
 			child.stdout.on("data", (chunk) => {
-				stdout += chunk.toString()
+				if (stdout.length < MAX_OUTPUT_BYTES) {
+					stdout += chunk.toString().slice(0, MAX_OUTPUT_BYTES - stdout.length)
+				}
 			})
 
 			child.stderr.on("data", (chunk) => {
-				stderr += chunk.toString()
+				if (stderr.length < MAX_OUTPUT_BYTES) {
+					stderr += chunk.toString().slice(0, MAX_OUTPUT_BYTES - stderr.length)
+				}
 			})
 
 			child.on("error", (error) => {
-				resolve(
+				finish(
 					buildRunResponse(
 						stdout,
 						stderr || error.message,
@@ -176,7 +209,7 @@ async function runLocalCode(language: string, sourceFile: string, stdin = "") {
 			})
 
 			child.on("close", (code, signal) => {
-				resolve(buildRunResponse(stdout, stderr, code, signal))
+				finish(buildRunResponse(stdout, stderr, code, signal))
 			})
 
 			if (stdin) {
@@ -205,8 +238,7 @@ async function runLocalCode(language: string, sourceFile: string, stdin = "") {
 		}
 
 		if (language === "java") {
-			const classMatch = sourceFile.match(/(?:public\s+)?(?:final\s+)?class\s+([A-Za-z0-9_]+)/)
-			const className = classMatch ? classMatch[1] : "Main"
+			const className = sanitizeJavaClassName(sourceFile)
 			const javaFilePath = path.join(tempDir, `${className}.java`)
 			await fs.writeFile(javaFilePath, sourceFile, "utf8")
 
@@ -240,10 +272,36 @@ async function runLocalCode(language: string, sourceFile: string, stdin = "") {
 }
 
 const app = express()
+app.disable("x-powered-by")
+app.set("trust proxy", 1)
+app.use(securityHeadersMiddleware)
+app.use(express.json({ limit: "1mb" }))
 
-app.use(express.json())
+app.use(
+	cors({
+		origin: (origin, callback) => {
+			if (isOriginAllowed(origin)) {
+				return callback(null, true)
+			}
+			return callback(new Error("CORS origin not allowed"))
+		},
+	}),
+)
 
-app.use(cors())
+const aiRateLimiter = createRateLimiter({
+	windowMs: 60_000,
+	max: 30,
+	message: "AI request rate limit exceeded. Please wait a moment and try again.",
+})
+
+const execRateLimiter = createRateLimiter({
+	windowMs: 60_000,
+	max: 40,
+	message: "Execution rate limit exceeded. Please wait a moment and try again.",
+})
+
+app.use(["/api/copilot", "/api/codebuddy", "/api/interview/analyze-cheat", "/api/tutor"], aiRateLimiter)
+app.use("/api/v2/execute", execRateLimiter)
 
 // Zero-Storage Judge API Routes
 import { createSubmissionRouter } from "./judge/api/submissionRoutes"
@@ -438,12 +496,16 @@ function isAiBlockedForRoom(req: Request): boolean {
 	return false
 }
 
+function resolveGeminiApiKey(req: Request): string | undefined {
+	return process.env.GEMINI_API_KEY || (req.headers["x-gemini-api-key"] as string) || req.body?.apiKey
+}
+
 app.post("/api/copilot/generate", async (req: Request, res: Response) => {
 	if (isAiBlockedForRoom(req)) {
 		return res.status(403).json({ message: "AI assistance is disabled by the interviewer in this session." })
 	}
 	try {
-		const geminiApiKey = (req.headers["x-gemini-api-key"] as string) || req.body?.apiKey || process.env.GEMINI_API_KEY
+		const geminiApiKey = resolveGeminiApiKey(req)
 		if (!geminiApiKey) {
 			return res.status(500).json({
 				message: "GEMINI_API_KEY is not configured on the server",
@@ -537,7 +599,7 @@ app.post("/api/codebuddy/suggest", async (req: Request, res: Response) => {
         return res.status(403).json({ message: "AI assistance is disabled by the interviewer in this session." })
     }
     try {
-        const geminiApiKey = (req.headers["x-gemini-api-key"] as string) || req.body?.apiKey || process.env.GEMINI_API_KEY
+        const geminiApiKey = resolveGeminiApiKey(req)
         if (!geminiApiKey) {
             return res.status(500).json({ message: "Gemini API key not configured. Please provide one in settings." })
         }
@@ -579,7 +641,7 @@ app.post("/api/codebuddy/help", async (req: Request, res: Response) => {
         return res.status(403).json({ message: "AI assistance is disabled by the interviewer in this session." })
     }
     try {
-        const geminiApiKey = (req.headers["x-gemini-api-key"] as string) || req.body?.apiKey || process.env.GEMINI_API_KEY
+        const geminiApiKey = resolveGeminiApiKey(req)
         if (!geminiApiKey) {
             return res.status(500).json({ message: "Gemini API key not configured. Please provide one in settings." })
         }
@@ -625,7 +687,7 @@ app.post("/api/codebuddy/hint", async (req: Request, res: Response) => {
         return res.status(403).json({ message: "AI assistance is disabled by the interviewer in this session." })
     }
     try {
-        const geminiApiKey = (req.headers["x-gemini-api-key"] as string) || req.body?.apiKey || process.env.GEMINI_API_KEY
+        const geminiApiKey = resolveGeminiApiKey(req)
         if (!geminiApiKey) {
             return res.status(500).json({ message: "Gemini API key not configured. Please provide one in settings." })
         }
@@ -660,7 +722,7 @@ app.post("/api/codebuddy/explain-error", async (req: Request, res: Response) => 
         return res.status(403).json({ message: "AI assistance is disabled by the interviewer in this session." })
     }
     try {
-        const geminiApiKey = (req.headers["x-gemini-api-key"] as string) || req.body?.apiKey || process.env.GEMINI_API_KEY
+        const geminiApiKey = resolveGeminiApiKey(req)
         if (!geminiApiKey) {
             return res.status(500).json({ message: "Gemini API key not configured. Please provide one in settings." })
         }
@@ -703,7 +765,7 @@ Please explain what is wrong with my code and how to fix it:`
 
 app.post("/api/interview/analyze-cheat", async (req: Request, res: Response) => {
     try {
-        const geminiApiKey = (req.headers["x-gemini-api-key"] as string) || req.body?.apiKey || process.env.GEMINI_API_KEY
+        const geminiApiKey = resolveGeminiApiKey(req)
         if (!geminiApiKey) {
             return res.status(500).json({ message: "Gemini API key not configured. Please provide one in settings or on the server." })
         }
@@ -810,9 +872,14 @@ app.use(express.static(path.join(__dirname, "public"))) // Serve static files
 const server = http.createServer(app)
 const io = new Server(server, {
 	cors: {
-		origin: "*",
+		origin: (origin, callback) => {
+			if (isOriginAllowed(origin)) {
+				return callback(null, true)
+			}
+			return callback(new Error("Socket CORS origin not allowed"))
+		},
 	},
-	maxHttpBufferSize: 1e8,
+	maxHttpBufferSize: 1e7,
 	pingTimeout: 60000,
 })
 
@@ -1510,4 +1577,13 @@ app.get("/", (req: Request, res: Response) => {
 
 server.listen(PORT, () => {
 	console.log(`Listening on port ${PORT}`)
+	const allowed = getAllowedOrigins()
+	if (process.env.NODE_ENV === "production" && allowed.length === 0) {
+		console.warn("[Security Warning] FRONTEND_URL / ALLOWED_ORIGINS is not set in production. Cross-origin browser requests will be blocked.")
+	} else {
+		console.log(`[Security] Allowed CORS origins: ${allowed.join(", ") || "none"}`)
+	}
+	if (!process.env.GEMINI_API_KEY) {
+		console.warn("[Warning] GEMINI_API_KEY is not set. AI features will require a server key.")
+	}
 })

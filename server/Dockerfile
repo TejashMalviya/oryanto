@@ -1,5 +1,5 @@
 # Stage 1: Build the project
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /build
 
@@ -14,19 +14,23 @@ COPY . .
 RUN npm run build
 RUN npm prune --omit=dev
 
-# Stage 2: Copy only the `dist` folder
-FROM node:18-alpine AS runner
+# Stage 2: Production runtime with non-root user and language toolchains
+FROM node:20-alpine AS runner
+
+RUN apk add --no-cache python3 openjdk17-jdk
 
 WORKDIR /app
 
-# Copy the `dist` folder from the builder stage
-COPY --from=builder /build/dist dist/
-COPY --from=builder /build/public public/
-COPY --from=builder /build/node_modules /node_modules
-COPY --from=builder /build/package*.json .
+# Copy compiled app, assets, and production dependencies
+COPY --from=builder --chown=node:node /build/dist dist/
+COPY --from=builder --chown=node:node /build/public public/
+COPY --from=builder --chown=node:node /build/data data/
+COPY --from=builder --chown=node:node /build/node_modules ./node_modules
+COPY --from=builder --chown=node:node /build/package*.json ./
 
-# Optional Expose a port
+ENV NODE_ENV=production
+USER node
+
 EXPOSE 3000
 
-# Start the server
 CMD ["npm", "run", "start"]

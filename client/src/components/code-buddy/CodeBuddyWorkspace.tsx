@@ -14,7 +14,6 @@ import {
     LuTerminal,
     LuCompass,
     LuCode,
-    LuKey,
     LuX,
     LuBookOpen,
     LuRefreshCw,
@@ -89,8 +88,6 @@ export const CodeBuddyWorkspace: React.FC = () => {
         problemTitle,
         problemStatement,
         submitQuestion,
-        geminiApiKey,
-        setGeminiApiKey,
         suggestionType,
         setSuggestionType,
         hintMode,
@@ -108,7 +105,6 @@ export const CodeBuddyWorkspace: React.FC = () => {
     const [titleInput, setTitleInput] = useState(problemTitle)
     const [statementInput, setStatementInput] = useState(problemStatement)
     const [selectedLangKey, setSelectedLangKey] = useState<string>("java")
-    const [apiKeyInput, setApiKeyInput] = useState(geminiApiKey)
     const [modePref, setModePref] = useState<"code" | "hint">(suggestionType)
     const [enableAiNow, setEnableAiNow] = useState<boolean>(isEnabled)
 
@@ -143,9 +139,6 @@ export const CodeBuddyWorkspace: React.FC = () => {
 
         submitQuestion(trimmedTitle, trimmedStatement)
         setIsEnabled(enableAiNow)
-        if (apiKeyInput.trim()) {
-            setGeminiApiKey(apiKeyInput.trim())
-        }
         setSuggestionType(modePref)
         setHintMode(modePref)
 
@@ -355,24 +348,6 @@ export const CodeBuddyWorkspace: React.FC = () => {
                                     </button>
                                 </div>
                             )}
-                        </div>
-
-                        {/* Optional API Key */}
-                        <div className="flex flex-col gap-1.5">
-                            <div className="flex justify-between items-center">
-                                <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
-                                    <LuKey size={12} />
-                                    <span>Gemini API Key (Optional)</span>
-                                </label>
-                                <span className="text-[11px] text-zinc-500">Leave blank to use server key</span>
-                            </div>
-                            <input
-                                type="password"
-                                value={apiKeyInput}
-                                onChange={(e) => setApiKeyInput(e.target.value)}
-                                placeholder="AIzaSy... (optional)"
-                                className="w-full rounded-lg bg-white border-2 border-zinc-900 px-3.5 py-2 text-xs text-zinc-950 placeholder-zinc-400 focus:outline-none"
-                            />
                         </div>
 
                         {/* Submit Button */}

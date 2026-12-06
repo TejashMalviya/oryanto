@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express"
 import { getDatabase } from "../db/database"
 import { authorProblem } from "../../admin/authoring/geminiAuthoring"
+import { verifyAdminSecret } from "../../utils/security"
 
 export function createProblemRouter(): Router {
 	const router = Router()
@@ -65,6 +66,15 @@ export function createProblemRouter(): Router {
 	// POST /api/problems/author -> Admin Gemini authoring endpoint
 	router.post("/author", async (req: Request, res: Response) => {
 		try {
+			if (!process.env.ADMIN_SECRET) {
+				return res.status(503).json({
+					error: "Admin authoring is disabled until ADMIN_SECRET is configured on the server",
+				})
+			}
+			if (!verifyAdminSecret(req.headers["x-admin-secret"])) {
+				return res.status(401).json({ error: "Unauthorized: invalid or missing x-admin-secret header" })
+			}
+
 			const { statement, slug, title, difficulty = "easy" } = req.body
 			if (!statement || !slug || !title) {
 				return res.status(400).json({ error: "statement, slug, and title are required" })

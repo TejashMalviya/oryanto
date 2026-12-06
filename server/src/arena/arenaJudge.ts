@@ -8,6 +8,9 @@ import { spawn } from "child_process"
 import { promises as fs } from "fs"
 import path from "path"
 import os from "os"
+import { getSandboxedProcessEnv } from "../utils/security"
+
+const MAX_ARENA_OUTPUT_BYTES = 256 * 1024
 
 const runtimeFileExtensions: Record<string, string> = {
 	javascript: "js",
@@ -70,6 +73,7 @@ export async function executeCode(
 			const child = spawn(command, args, {
 				cwd: tempDir,
 				shell: process.platform === "win32",
+				env: getSandboxedProcessEnv(),
 			})
 
 			let stdout = ""
@@ -82,11 +86,15 @@ export async function executeCode(
 			}, actualTimeout)
 
 			child.stdout.on("data", (chunk) => {
-				stdout += chunk.toString()
+				if (stdout.length < MAX_ARENA_OUTPUT_BYTES) {
+					stdout += chunk.toString().slice(0, MAX_ARENA_OUTPUT_BYTES - stdout.length)
+				}
 			})
 
 			child.stderr.on("data", (chunk) => {
-				stderr += chunk.toString()
+				if (stderr.length < MAX_ARENA_OUTPUT_BYTES) {
+					stderr += chunk.toString().slice(0, MAX_ARENA_OUTPUT_BYTES - stderr.length)
+				}
 			})
 
 			child.on("error", (error: any) => {
@@ -807,6 +815,7 @@ export async function runTestCases(
 			const child = spawn(command, args, {
 				cwd: tempDir,
 				shell: process.platform === "win32",
+				env: getSandboxedProcessEnv(),
 			})
 
 			let stdout = ""
@@ -817,8 +826,16 @@ export async function runTestCases(
 				resolve(buildRunResponse(stdout, "Time Limit Exceeded", 137, Date.now() - startTime))
 			}, timeoutMs)
 
-			child.stdout.on("data", (chunk) => { stdout += chunk.toString() })
-			child.stderr.on("data", (chunk) => { stderr += chunk.toString() })
+			child.stdout.on("data", (chunk) => {
+				if (stdout.length < MAX_ARENA_OUTPUT_BYTES) {
+					stdout += chunk.toString().slice(0, MAX_ARENA_OUTPUT_BYTES - stdout.length)
+				}
+			})
+			child.stderr.on("data", (chunk) => {
+				if (stderr.length < MAX_ARENA_OUTPUT_BYTES) {
+					stderr += chunk.toString().slice(0, MAX_ARENA_OUTPUT_BYTES - stderr.length)
+				}
+			})
 
 			child.on("error", (error: any) => {
 				clearTimeout(timeoutId)
