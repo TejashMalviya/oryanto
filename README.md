@@ -1,4 +1,4 @@
-![logo](https://github.com/TejashMalviya/Code-Sync/assets/100127570/d1ff7f52-a692-4d51-b281-358aeab9156e)
+# Oryanto
 
 A collaborative, real-time code editor where users can seamlessly code together. It provides a platform for multiple users to enter a room, share a unique room ID, and collaborate on code simultaneously.
 
@@ -55,7 +55,7 @@ You can view the live preview of the project [here](https://code-sync-live.verce
 1. **Fork this repository:** Click the Fork button located in the top-right corner of this page.
 2. **Clone the repository:**
    ```bash
-   git clone https://github.com/<your-username>/Code-Sync.git
+   git clone https://github.com/<your-username>/oryanto.git
    ```
 3. **Create .env file:**
    Inside the client and server directories create `.env` and set:
@@ -135,7 +135,7 @@ You can view the live preview of the project [here](https://code-sync-live.verce
 
 ## 🤝 Contribute
 
-We welcome contributions to make Code Sync even better! Follow the [contribution guidelines](CONTRIBUTING.md) to get started.
+We welcome contributions to make Oryanto even better! Follow the [contribution guidelines](CONTRIBUTING.md) to get started.
 
 ## 🌟 Support Us
 

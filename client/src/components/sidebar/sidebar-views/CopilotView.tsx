@@ -9,11 +9,32 @@ import ReactMarkdown from "react-markdown"
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter"
 import { dracula } from "react-syntax-highlighter/dist/esm/styles/prism"
 
+import { useProctor } from "@/context/ProctorContext"
+import { LuLock } from "react-icons/lu"
+
 function CopilotView() {
-    const {socket} = useSocket()
+    const { socket } = useSocket()
     const { viewHeight } = useResponsive()
     const { generateCode, output, isRunning, setInput } = useCopilot()
     const { activeFile, updateFileContent, setActiveFile } = useFileSystem()
+    const { isCandidate, isInterviewMode, aiDisabled } = useProctor()
+
+    if (isCandidate && isInterviewMode && aiDisabled) {
+        return (
+            <div
+                className="flex max-h-full min-h-[400px] w-full flex-col items-center justify-center gap-3 p-6 text-center text-zinc-900"
+                style={{ height: viewHeight }}
+            >
+                <div className="p-3 rounded-full bg-[#FFD426] text-zinc-950 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B]">
+                    <LuLock size={26} />
+                </div>
+                <h2 className="text-sm font-extrabold uppercase tracking-tight text-zinc-950">Assistant Locked</h2>
+                <p className="text-xs text-zinc-600 leading-relaxed max-w-xs">
+                    Code generation and hints are disabled by the interviewer for this session.
+                </p>
+            </div>
+        )
+    }
 
     const copyOutput = async () => {
         try {
@@ -65,47 +86,40 @@ function CopilotView() {
 
     return (
         <div
-            className="flex max-h-full min-h-[400px] w-full flex-col gap-2 p-4"
+            className="flex max-h-full min-h-[400px] w-full flex-col gap-3 p-4 text-zinc-900"
             style={{ height: viewHeight }}
         >
-            <h1 className="view-title">Copilot</h1>
+            <h1 className="view-title">Code Generator</h1>
             <textarea
-                className="min-h-[120px] w-full rounded-md border-none bg-darkHover p-2 text-white outline-none"
-                placeholder="What code do you want to generate?"
+                className="min-h-[120px] w-full rounded-lg border-2 border-zinc-900 bg-white p-2.5 text-xs text-zinc-950 placeholder-zinc-400 outline-none shadow-[2px_2px_0px_#18181B]"
+                placeholder="Describe the code or function you want to generate..."
                 onChange={(e) => setInput(e.target.value)}
             />
             <button
-                className="mt-1 flex w-full justify-center rounded-md bg-primary p-2 font-bold text-black outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-1 flex w-full justify-center rounded-lg border-2 border-zinc-900 bg-[#FFD426] hover:bg-[#f5c70f] p-2.5 text-xs font-extrabold uppercase tracking-wide text-zinc-950 shadow-[3px_3px_0px_#18181B] active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={generateCode}
                 disabled={isRunning}
             >
                 {isRunning ? "Generating..." : "Generate Code"}
             </button>
             {output && (
-                <div className="flex justify-end gap-4 pt-2">
-                    <button title="Copy Output" onClick={copyOutput}>
-                        <LuCopy
-                            size={18}
-                            className="cursor-pointer text-white"
-                        />
+                <div className="flex justify-end gap-3 pt-1">
+                    <button title="Copy Output" onClick={copyOutput} className="p-1.5 rounded border border-zinc-900 bg-white hover:bg-[#FFD426]">
+                        <LuCopy size={16} className="text-zinc-950" />
                     </button>
                     <button
                         title="Replace code in file"
                         onClick={replaceCodeInFile}
+                        className="p-1.5 rounded border border-zinc-900 bg-white hover:bg-[#FFD426]"
                     >
-                        <LuRepeat
-                            size={18}
-                            className="cursor-pointer text-white"
-                        />
+                        <LuRepeat size={16} className="text-zinc-950" />
                     </button>
                     <button
                         title="Paste code in file"
                         onClick={pasteCodeInFile}
+                        className="p-1.5 rounded border border-zinc-900 bg-white hover:bg-[#FFD426]"
                     >
-                        <LuClipboardPaste
-                            size={18}
-                            className="cursor-pointer text-white"
-                        />
+                        <LuClipboardPaste size={16} className="text-zinc-950" />
                     </button>
                 </div>
             )}

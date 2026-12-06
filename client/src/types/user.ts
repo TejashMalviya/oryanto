@@ -3,9 +3,22 @@ enum USER_CONNECTION_STATUS {
     ONLINE = "online",
 }
 
+enum USER_ROLE {
+    INTERVIEWER = "interviewer",
+    CANDIDATE = "candidate",
+    COLLABORATOR = "collaborator",
+}
+
+enum ROOM_MODE {
+    COLLABORATION = "collaboration",
+    INTERVIEW = "interview",
+}
+
 interface User {
     username: string
     roomId: string
+    role?: USER_ROLE
+    roomMode?: ROOM_MODE
 }
 
 interface RemoteUser extends User {
@@ -27,4 +40,4 @@ enum USER_STATUS {
     DISCONNECTED = "disconnected",
 }
 
-export { USER_CONNECTION_STATUS, USER_STATUS, RemoteUser, User }
+export { USER_CONNECTION_STATUS, USER_STATUS, USER_ROLE, ROOM_MODE, RemoteUser, User }

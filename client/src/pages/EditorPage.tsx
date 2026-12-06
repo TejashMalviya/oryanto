@@ -7,7 +7,7 @@ import { useSocket } from "@/context/SocketContext"
 import useFullScreen from "@/hooks/useFullScreen"
 import useUserActivity from "@/hooks/useUserActivity"
 import { SocketEvent } from "@/types/socket"
-import { USER_STATUS, User } from "@/types/user"
+import { USER_STATUS, USER_ROLE, ROOM_MODE, User } from "@/types/user"
 import { useEffect } from "react"
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom"
 
@@ -31,7 +31,9 @@ function EditorPage() {
                 state: { roomId },
             })
         } else if (roomId) {
-            const user: User = { username, roomId }
+            const role = location.state?.role || (searchParams.get("role") as USER_ROLE) || USER_ROLE.COLLABORATOR
+            const roomMode = location.state?.roomMode || (searchParams.get("mode") as ROOM_MODE) || ROOM_MODE.COLLABORATION
+            const user: User = { username, roomId, role, roomMode }
             setCurrentUser(user)
             socket.emit(SocketEvent.JOIN_REQUEST, user)
         }

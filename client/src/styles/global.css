@@ -6,7 +6,7 @@
 
 @layer components {
     .view-title {
-        @apply mb-2 w-full border-b pb-2 text-start text-lg;
+        @apply mb-3 w-full border-b-2 border-zinc-900 pb-2 text-start text-base font-black uppercase tracking-tight text-zinc-950;
     }
 }
 
@@ -101,4 +101,147 @@ select {
     80% {
         transform: rotate(10deg);
     }
+}
+
+/* Arena Animations */
+@keyframes countdown-pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes pulse-red {
+    0%, 100% { opacity: 1; border-color: rgba(239, 68, 68, 0.5); }
+    50% { opacity: 0.5; color: #ef4444; border-color: rgba(239, 68, 68, 1); }
+}
+
+@keyframes slide-up {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes winner-entrance {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.writing-vertical-lr {
+    writing-mode: vertical-lr;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 10px;
+}
+
+/* Tactile Drafting Grid & Postage Stamp Surfaces */
+.bg-graph-paper {
+    background-color: var(--lp-grid-bg, #FFFDF4);
+    background-image:
+        linear-gradient(to right, var(--lp-grid-line, rgba(24, 24, 27, 0.065)) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--lp-grid-line, rgba(24, 24, 27, 0.065)) 1px, transparent 1px);
+    background-size: 26px 26px;
+}
+
+.stamp-card {
+    --r: 8px;
+    padding: 12px;
+    background:
+        radial-gradient(var(--r), transparent 95%, var(--lp-stamp-frame, #ffffff)) calc(var(--r) * -1) calc(var(--r) * -1) / calc(var(--r) * 2.5) calc(var(--r) * 2.5);
+    filter: drop-shadow(3px 4px 0px var(--lp-shadow, rgba(24, 24, 27, 0.85)));
+}
+
+.ticket-edge-bottom {
+    background-image: radial-gradient(circle at 12px 12px, var(--lp-bg, #FFD426) 10px, transparent 10.5px);
+    background-size: 24px 12px;
+    background-repeat: repeat-x;
+}
+
+.ticket-edge-top {
+    background-image: radial-gradient(circle at 12px 0px, var(--lp-bg, #FFD426) 10px, transparent 10.5px);
+    background-size: 24px 12px;
+    background-repeat: repeat-x;
+}
+
+.motif-divider {
+    background-image: repeating-linear-gradient(
+        90deg,
+        var(--lp-border, #18181B) 0px, var(--lp-border, #18181B) 6px,
+        transparent 6px, transparent 10px,
+        var(--lp-highlight, #D81B60) 10px, var(--lp-highlight, #D81B60) 16px,
+        transparent 16px, transparent 20px,
+        var(--lp-accent, #10B981) 20px, var(--lp-accent, #10B981) 26px,
+        transparent 26px, transparent 32px
+    );
+    height: 4px;
+}
+
+/* Landing Page Coding Animations */
+@keyframes caret-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.animate-caret {
+    animation: caret-blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes marquee-scroll {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+
+@keyframes float-code {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+@keyframes float-code-reverse {
+    0%, 100% { transform: translateY(0px) rotate(2deg); }
+    50% { transform: translateY(8px) rotate(-2deg); }
+}
+
+.animate-float-code {
+    animation: float-code 4.5s ease-in-out infinite;
+}
+
+.animate-float-code-reverse {
+    animation: float-code-reverse 5.2s ease-in-out infinite;
+}
+
+@keyframes packet-travel {
+    0% { left: -12%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 108%; opacity: 0; }
+}
+
+.animate-packet {
+    animation: packet-travel 3.2s linear infinite;
+}
+
+.animate-packet-delayed {
+    animation: packet-travel 3.2s linear 1.6s infinite;
 }

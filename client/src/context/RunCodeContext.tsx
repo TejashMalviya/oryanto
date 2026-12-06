@@ -31,64 +31,110 @@ const RunCodeContextProvider = ({ children }: { children: ReactNode }) => {
     const [supportedLanguages, setSupportedLanguages] = useState<Language[]>([])
     const [selectedLanguage, setSelectedLanguage] = useState<Language | null>(null)
 
+    const [isOutputOpen, setIsOutputOpen] = useState<boolean>(false)
+
     useEffect(() => {
         const fetchSupportedLanguages = async () => {
             try {
                 const languages = await axiosInstance.get("/runtimes")
                 setSupportedLanguages(languages.data)
             } catch (error: any) {
-                toast.error("Failed to fetch supported languages")
-                if (error?.response?.data) console.error(error?.response?.data)
+                console.warn("Failed to fetch supported languages, using built-in defaults")
+                setSupportedLanguages([
+                    { language: "javascript", version: "node", aliases: ["js", "node", "javascript"] },
+                    { language: "typescript", version: "node", aliases: ["ts", "typescript"] },
+                    { language: "python", version: "3", aliases: ["py", "python", "python3"] },
+                    { language: "java", version: "17", aliases: ["java", "jar"] },
+                ])
             }
         }
 
         fetchSupportedLanguages()
     }, [])
 
+    const resolveLanguage = (fileName: string): Language | null => {
+        const ext = fileName.split(".").pop()?.toLowerCase() || ""
+        const knownDefaults: Record<string, Language> = {
+            js: { language: "javascript", version: "node", aliases: ["js", "node", "javascript"] },
+            jsx: { language: "javascript", version: "node", aliases: ["jsx", "javascript"] },
+            ts: { language: "typescript", version: "node", aliases: ["ts", "typescript"] },
+            tsx: { language: "typescript", version: "node", aliases: ["tsx", "typescript"] },
+            py: { language: "python", version: "3", aliases: ["py", "python", "python3"] },
+            java: { language: "java", version: "17", aliases: ["java", "jar"] },
+        }
+
+        if (knownDefaults[ext]) {
+            return knownDefaults[ext]
+        }
+
+        if (supportedLanguages.length > 0) {
+            const byAlias = supportedLanguages.find((lang) =>
+                lang.aliases?.some((a) => a.toLowerCase() === ext)
+            )
+            if (byAlias) return byAlias
+
+            const mappedNames = langMap.languages(ext) || []
+            const byMap = supportedLanguages.find((lang) =>
+                mappedNames.some((name) =>
+                    name.toLowerCase().includes(lang.language.toLowerCase())
+                )
+            )
+            if (byMap) return byMap
+        }
+
+        return null
+    }
+
     // Set the selected language based on the file extension
     useEffect(() => {
-        if (supportedLanguages.length === 0 || !activeFile?.name) return
-
-        const extension = activeFile.name.split(".").pop()
-        if (extension) {
-            const languageName = langMap.languages(extension.toLowerCase())
-            const language = supportedLanguages.find(
-                (lang) =>
-                    lang.aliases.some(
-                        (alias) => alias.toLowerCase() === extension.toLowerCase(),
-                    ) ||
-                    languageName.some((name) =>
-                        name.toLowerCase().includes(lang.language.toLowerCase()),
-                    ),
-            )
-            setSelectedLanguage(language ?? null)
-        } else setSelectedLanguage(null)
+        if (!activeFile?.name) return
+        const lang = resolveLanguage(activeFile.name)
+        setSelectedLanguage(lang)
     }, [activeFile?.name, supportedLanguages])
 
+    const clearOutput = () => setOutput("")
+
     const runCode = async () => {
+        const toastId = toast.loading("Running code...")
         try {
-            if (!selectedLanguage?.language || !selectedLanguage.version) {
-                return toast.error("Please select a language to run the code")
-            } else if (!activeFile) {
-                return toast.error("Please open a file to run the code")
-            } else {
-                toast.loading("Running code...")
+            if (!activeFile) {
+                toast.error("Please open a file to run the code", { id: toastId })
+                return
             }
 
+            const langToRun = selectedLanguage || resolveLanguage(activeFile.name)
+            if (!langToRun?.language) {
+                toast.error(`Cannot auto-detect language for ${activeFile.name}.`, { id: toastId })
+                return
+            }
+
+            setIsOutputOpen(true)
             setIsRunning(true)
-            setOutput("")
-            const { language, version } = selectedLanguage
+            setOutput("Running code...")
+
+            const { language, version } = langToRun
+            const langName = language.toLowerCase().trim()
 
             const response = await axiosInstance.post("/execute", {
-                language,
-                version,
-                files: [{ name: activeFile.name, content: activeFile.content }],
+                language: langName,
+                version: version || "latest",
+                files: [{ name: activeFile.name, content: activeFile.content ?? "" }],
                 stdin: input,
             })
-            if (response.data.run.stderr) {
-                setOutput(response.data.run.stderr)
+
+            const runData = response.data?.run
+            if (runData) {
+                if (runData.stderr && runData.stderr.trim().length > 0) {
+                    setOutput(runData.stderr + (runData.stdout ? `\n${runData.stdout}` : ""))
+                    toast.error("Execution completed with errors", { id: toastId })
+                } else {
+                    const resultText = runData.stdout || "Program executed successfully with no output."
+                    setOutput(resultText)
+                    toast.success("Execution completed!", { id: toastId })
+                }
             } else {
-                setOutput(response.data.run.stdout)
+                setOutput(response.data?.output || "Executed successfully.")
+                toast.success("Execution completed!", { id: toastId })
             }
         } catch (error: any) {
             const errorMessage =
@@ -99,24 +145,28 @@ const RunCodeContextProvider = ({ children }: { children: ReactNode }) => {
                 error?.message ||
                 "Failed to run the code"
 
-            console.error(error?.response?.data || error)
+            console.error("Run code error:", error?.response?.data || error)
             setOutput(String(errorMessage))
-            toast.error("Failed to run the code")
+            toast.error(String(errorMessage), { id: toastId })
+        } finally {
+            setIsRunning(false)
         }
-        setIsRunning(false)
-        toast.dismiss()
     }
 
     return (
         <RunCodeContext.Provider
             value={{
+                input,
                 setInput,
                 output,
                 isRunning,
                 supportedLanguages,
                 selectedLanguage,
                 setSelectedLanguage,
+                isOutputOpen,
+                setIsOutputOpen,
                 runCode,
+                clearOutput,
             }}
         >
             {children}

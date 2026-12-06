@@ -1,12 +1,25 @@
 import { useAppContext } from "@/context/AppContext"
+import { useProctor } from "@/context/ProctorContext"
 import useResponsive from "@/hooks/useResponsive"
 import { ACTIVITY_STATE } from "@/types/app"
+import { USER_ROLE, ROOM_MODE } from "@/types/user"
 import DrawingEditor from "../drawing/DrawingEditor"
 import EditorComponent from "../editor/EditorComponent"
+import CodeBuddyWorkspace from "../code-buddy/CodeBuddyWorkspace"
 
 function WorkSpace() {
     const { viewHeight } = useResponsive()
-    const { activityState } = useAppContext()
+    const { activityState, currentUser } = useAppContext()
+    const { isInterviewMode, isCandidate, aiDisabled } = useProctor()
+
+    const isInterviewSession =
+        isInterviewMode ||
+        currentUser?.roomMode === ROOM_MODE.INTERVIEW ||
+        currentUser?.role === USER_ROLE.INTERVIEWER ||
+        currentUser?.role === USER_ROLE.CANDIDATE
+
+    const isUserCandidate = isCandidate || currentUser?.role === USER_ROLE.CANDIDATE
+    const isAiBlocked = isUserCandidate && isInterviewSession && aiDisabled
 
     return (
         <div
@@ -15,6 +28,8 @@ function WorkSpace() {
         >
             {activityState === ACTIVITY_STATE.DRAWING ? (
                 <DrawingEditor />
+            ) : activityState === ACTIVITY_STATE.CODE_BUDDY && !isAiBlocked ? (
+                <CodeBuddyWorkspace />
             ) : (
                 <EditorComponent />
             )}

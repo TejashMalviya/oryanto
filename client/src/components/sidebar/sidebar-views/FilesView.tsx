@@ -180,24 +180,23 @@ function FilesView() {
         >
             <FileStructureView />
             <div
-                className={cn(`flex min-h-fit flex-col justify-end pt-2`, {
+                className={cn(`flex min-h-fit flex-col justify-end gap-2 pt-3 border-t-2 border-zinc-900`, {
                     hidden: minHeightReached,
                 })}
             >
-                <hr />
                 <button
-                    className="mt-2 flex w-full justify-start rounded-md p-2 transition-all hover:bg-darkHover"
+                    className="flex w-full items-center justify-start rounded-lg border-2 border-zinc-900 bg-white px-3 py-2 text-xs font-bold text-zinc-950 shadow-[2px_2px_0px_#18181B] transition-all hover:bg-[#FFD426]"
                     onClick={handleOpenDirectory}
                     disabled={isLoading}
                 >
-                    <TbFileUpload className="mr-2" size={24} />
+                    <TbFileUpload className="mr-2" size={18} />
                     {isLoading ? "Loading..." : "Open File/Folder"}
                 </button>
                 <button
-                    className="flex w-full justify-start rounded-md p-2 transition-all hover:bg-darkHover"
+                    className="flex w-full items-center justify-start rounded-lg border-2 border-zinc-900 bg-[#FFD426] px-3 py-2 text-xs font-bold text-zinc-950 shadow-[2px_2px_0px_#18181B] transition-all hover:bg-[#f5c70f]"
                     onClick={downloadFilesAndFolders}
                 >
-                    <BiArchiveIn className="mr-2" size={22} /> Download Code
+                    <BiArchiveIn className="mr-2" size={17} /> Download Code
                 </button>
             </div>
         </div>

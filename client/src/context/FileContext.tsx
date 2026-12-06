@@ -466,6 +466,17 @@ function FileContextProvider({ children }: { children: ReactNode }) {
                     }),
                 )
             }
+
+            // Update activeFile if this is the active file
+            setActiveFile((prevActiveFile) => {
+                if (prevActiveFile && prevActiveFile.id === fileId) {
+                    return {
+                        ...prevActiveFile,
+                        content: newContent,
+                    }
+                }
+                return prevActiveFile
+            })
         },
         [openFiles],
     )

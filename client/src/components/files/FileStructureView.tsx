@@ -57,29 +57,29 @@ function FileStructureView() {
 
     return (
         <div onClick={handleClickOutside} className="flex flex-grow flex-col">
-            <div className="view-title flex justify-between">
+            <div className="view-title flex justify-between items-center">
                 <h2>Files</h2>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                     <button
-                        className="rounded-md px-1 hover:bg-darkHover"
+                        className="rounded-md border border-zinc-900/20 bg-white p-1 text-zinc-900 hover:bg-[#FFD426] hover:border-zinc-900 transition-colors"
                         onClick={handleCreateFile}
                         title="Create File"
                     >
-                        <RiFileAddLine size={20} />
+                        <RiFileAddLine size={17} />
                     </button>
                     <button
-                        className="rounded-md px-1 hover:bg-darkHover"
+                        className="rounded-md border border-zinc-900/20 bg-white p-1 text-zinc-900 hover:bg-[#FFD426] hover:border-zinc-900 transition-colors"
                         onClick={handleCreateDirectory}
                         title="Create Directory"
                     >
-                        <RiFolderAddLine size={20} />
+                        <RiFolderAddLine size={17} />
                     </button>
                     <button
-                        className="rounded-md px-1 hover:bg-darkHover"
+                        className="rounded-md border border-zinc-900/20 bg-white p-1 text-zinc-900 hover:bg-[#FFD426] hover:border-zinc-900 transition-colors"
                         onClick={collapseDirectories}
                         title="Collapse All Directories"
                     >
-                        <RiFolderUploadLine size={20} />
+                        <RiFolderUploadLine size={17} />
                     </button>
                 </div>
             </div>
@@ -169,9 +169,9 @@ function Directory({
     }
 
     return (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto text-sm font-medium text-zinc-900">
             <div
-                className="flex w-full items-center rounded-md px-2 py-1 hover:bg-darkHover"
+                className="flex w-full items-center rounded-md px-2 py-1 hover:bg-[#FFD426]/40 transition-colors"
                 onClick={() => handleDirClick(item.id)}
                 ref={dirRef}
             >
@@ -295,7 +295,7 @@ const File = ({
 
     return (
         <div
-            className="flex w-full items-center rounded-md px-2 py-1 hover:bg-darkHover"
+            className="flex w-full items-center rounded-md px-2 py-1 text-sm font-medium text-zinc-900 hover:bg-[#FFD426]/40 transition-colors"
             onClick={() => handleFileClick(item.id)}
             ref={fileRef}
         >
@@ -349,7 +349,7 @@ const FileMenu = ({
 }) => {
     return (
         <div
-            className="absolute z-10 w-[150px] rounded-md border border-darkHover bg-dark p-1"
+            className="absolute z-10 w-[150px] rounded-lg border-2 border-zinc-900 bg-white p-1 text-xs font-bold text-zinc-900 shadow-[4px_4px_0px_#18181B]"
             style={{
                 top,
                 left,
@@ -357,16 +357,16 @@ const FileMenu = ({
         >
             <button
                 onClick={handleRenameFile}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1 hover:bg-darkHover"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 hover:bg-[#FFD426]"
             >
-                <PiPencilSimpleFill size={18} />
+                <PiPencilSimpleFill size={16} />
                 Rename
             </button>
             <button
                 onClick={(e) => handleDeleteFile(e, id)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-danger hover:bg-darkHover"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-red-600 hover:bg-red-50"
             >
-                <MdDelete size={20} />
+                <MdDelete size={17} />
                 Delete
             </button>
         </div>
@@ -388,7 +388,7 @@ const DirectoryMenu = ({
 }) => {
     return (
         <div
-            className="absolute z-10 w-[150px] rounded-md border border-darkHover bg-dark p-1"
+            className="absolute z-10 w-[150px] rounded-lg border-2 border-zinc-900 bg-white p-1 text-xs font-bold text-zinc-900 shadow-[4px_4px_0px_#18181B]"
             style={{
                 top,
                 left,
@@ -396,16 +396,16 @@ const DirectoryMenu = ({
         >
             <button
                 onClick={handleRenameDirectory}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1 hover:bg-darkHover"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 hover:bg-[#FFD426]"
             >
-                <PiPencilSimpleFill size={18} />
+                <PiPencilSimpleFill size={16} />
                 Rename
             </button>
             <button
                 onClick={(e) => handleDeleteDirectory(e, id)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-danger hover:bg-darkHover"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-red-600 hover:bg-red-50"
             >
-                <MdDelete size={20} />
+                <MdDelete size={17} />
                 Delete
             </button>
         </div>

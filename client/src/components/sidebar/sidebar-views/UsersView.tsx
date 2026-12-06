@@ -50,30 +50,30 @@ function UsersView() {
             {/* List of connected users */}
             <Users />
             <div className="flex flex-col items-center gap-4 pt-4">
-                <div className="flex w-full gap-4">
+                <div className="flex w-full gap-3">
                     {/* Share URL button */}
                     <button
-                        className="flex flex-grow items-center justify-center rounded-md bg-white p-3 text-black"
+                        className="flex flex-grow items-center justify-center rounded-lg border-2 border-zinc-900 bg-white hover:bg-[#FFD426] p-2.5 text-zinc-950 shadow-[2px_2px_0px_#18181B] transition-colors"
                         onClick={shareURL}
                         title="Share Link"
                     >
-                        <IoShareOutline size={26} />
+                        <IoShareOutline size={22} />
                     </button>
                     {/* Copy URL button */}
                     <button
-                        className="flex flex-grow items-center justify-center rounded-md bg-white p-3 text-black"
+                        className="flex flex-grow items-center justify-center rounded-lg border-2 border-zinc-900 bg-white hover:bg-[#FFD426] p-2.5 text-zinc-950 shadow-[2px_2px_0px_#18181B] transition-colors"
                         onClick={copyURL}
                         title="Copy Link"
                     >
-                        <LuCopy size={22} />
+                        <LuCopy size={20} />
                     </button>
                     {/* Leave room button */}
                     <button
-                        className="flex flex-grow items-center justify-center rounded-md bg-primary p-3 text-black"
+                        className="flex flex-grow items-center justify-center rounded-lg border-2 border-zinc-900 bg-[#881337] hover:bg-[#700e2c] p-2.5 text-white shadow-[2px_2px_0px_#18181B] transition-colors"
                         onClick={leaveRoom}
                         title="Leave room"
                     >
-                        <GoSignOut size={22} />
+                        <GoSignOut size={20} />
                     </button>
                 </div>
             </div>

@@ -5,6 +5,7 @@ type DrawingData = StoreSnapshot<TLRecord> | null
 
 enum ACTIVITY_STATE {
     CODING = "coding",
+    CODE_BUDDY = "code_buddy",
     DRAWING = "drawing",
 }
 

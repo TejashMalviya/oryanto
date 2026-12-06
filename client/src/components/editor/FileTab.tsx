@@ -69,36 +69,44 @@ function FileTab() {
 
     return (
         <div
-            className="flex h-[50px] w-full select-none gap-2 overflow-x-auto p-2 pb-0"
+            className="flex h-[48px] w-full select-none gap-1.5 overflow-x-auto bg-[#FFD426] border-b-2 border-zinc-900 px-3 pt-2 pb-0"
             ref={fileTabRef}
         >
-            {openFiles.map((file) => (
-                <span
-                    key={file.id}
-                    className={cn(
-                        "flex w-fit cursor-pointer items-center rounded-t-md px-2 py-1 text-white",
-                        { "bg-darkHover": file.id === activeFile?.id },
-                    )}
-                    onClick={() => changeActiveFile(file.id)}
-                >
-                    <Icon
-                        icon={getIconClassName(file.name)}
-                        fontSize={22}
-                        className="mr-2 min-w-fit"
-                    />
-                    <p
-                        className="flex-grow cursor-pointer overflow-hidden truncate"
-                        title={file.name}
+            {openFiles.map((file) => {
+                const isActive = file.id === activeFile?.id
+                return (
+                    <span
+                        key={file.id}
+                        className={cn(
+                            "flex w-fit cursor-pointer items-center rounded-t-lg border-2 border-b-0 px-3 py-1 text-xs font-bold transition-colors",
+                            isActive
+                                ? "bg-[#FFFDF4] border-zinc-900 text-zinc-950"
+                                : "bg-white/60 border-zinc-900/40 text-zinc-800 hover:bg-white/90"
+                        )}
+                        onClick={() => changeActiveFile(file.id)}
                     >
-                        {file.name}
-                    </p>
-                    <IoClose
-                        className="ml-3 inline rounded-md hover:bg-darkHover"
-                        size={20}
-                        onClick={() => closeFile(file.id)}
-                    />
-                </span>
-            ))}
+                        <Icon
+                            icon={getIconClassName(file.name)}
+                            fontSize={18}
+                            className="mr-2 min-w-fit"
+                        />
+                        <p
+                            className="flex-grow cursor-pointer overflow-hidden truncate"
+                            title={file.name}
+                        >
+                            {file.name}
+                        </p>
+                        <IoClose
+                            className="ml-2.5 inline rounded hover:bg-[#FFD426] text-zinc-900"
+                            size={16}
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                closeFile(file.id)
+                            }}
+                        />
+                    </span>
+                )
+            })}
         </div>
     )
 }

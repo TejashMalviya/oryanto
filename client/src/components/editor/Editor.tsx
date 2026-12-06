@@ -1,9 +1,9 @@
 import { useAppContext } from "@/context/AppContext"
+import { useCodeBuddy } from "@/context/CodeBuddyContext"
 import { useFileSystem } from "@/context/FileContext"
 import { useSettings } from "@/context/SettingContext"
 import { useSocket } from "@/context/SocketContext"
 import usePageEvents from "@/hooks/usePageEvents"
-import useResponsive from "@/hooks/useResponsive"
 import { editorThemes } from "@/resources/Themes"
 import { FileSystemItem } from "@/types/file"
 import { SocketEvent } from "@/types/socket"
@@ -19,13 +19,15 @@ import { EditorView } from "@codemirror/view"
 import { useEffect, useMemo, useState, useRef, useCallback } from "react"
 import toast from "react-hot-toast"
 import { collaborativeHighlighting, updateRemoteUsers } from "./collaborativeHighlighting"
+import { codeBuddyGhostText, setSuggestion } from "./codeBuddyExtension"
 
 function Editor() {
     const { users, currentUser } = useAppContext()
-    const { activeFile, setActiveFile } = useFileSystem()
+    const { activeFile, setActiveFile, updateFileContent } = useFileSystem()
     const { theme, language, fontSize } = useSettings()
     const { socket } = useSocket()
-    const { viewHeight } = useResponsive()
+    const { autoCompleteEnabled, isEnabled, getNextLineSuggestion, isAiBlocked } = useCodeBuddy()
+
     const [timeOut, setTimeOut] = useState(setTimeout(() => {}, 0))
     const filteredUsers = useMemo(
         () => users.filter((u) => u.username !== currentUser.username),
@@ -36,12 +38,14 @@ function Editor() {
     const [lastCursorPosition, setLastCursorPosition] = useState<number>(0)
     const [lastSelection, setLastSelection] = useState<{start?: number, end?: number}>({})
     const cursorMoveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+    const suggestionTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
     const onCodeChange = (code: string, view: ViewUpdate) => {
         if (!activeFile) return
 
         const file: FileSystemItem = { ...activeFile, content: code }
         setActiveFile(file)
+        updateFileContent(activeFile.id, code)
 
         // Get cursor position and selection range
         const selection = view.state?.selection?.main
@@ -66,6 +70,29 @@ function Editor() {
             1000,
         )
         setTimeOut(newTimeOut)
+
+        // Code Buddy: Fetch inline suggestion after 800ms debounce (Standalone/Group Study & Unlocked Interview)
+        if (!isAiBlocked && isEnabled && autoCompleteEnabled && editorRef.current?.view) {
+            if (suggestionTimeoutRef.current) {
+                clearTimeout(suggestionTimeoutRef.current)
+            }
+            suggestionTimeoutRef.current = setTimeout(async () => {
+                try {
+                    const suggestion = await getNextLineSuggestion(
+                        code,
+                        cursorPosition,
+                        language,
+                    )
+                    if (suggestion && editorRef.current?.view) {
+                        editorRef.current.view.dispatch({
+                            effects: setSuggestion.of(suggestion),
+                        })
+                    }
+                } catch {
+                    // Silently fail - ghost text is non-critical
+                }
+            }, 800)
+        }
     }
 
     // Handle cursor/selection changes without typing
@@ -112,6 +139,12 @@ function Editor() {
             EditorView.updateListener.of(handleSelectionChange),
             scrollPastEnd(),
         ]
+
+        // Add Code Buddy ghost text extension when enabled (Standalone/Group Study & Unlocked Interview)
+        if (!isAiBlocked && isEnabled && autoCompleteEnabled) {
+            extensions.push(codeBuddyGhostText())
+        }
+
         const langExt = loadLanguage(language.toLowerCase() as LanguageName)
         if (langExt) {
             extensions.push(langExt)
@@ -125,7 +158,7 @@ function Editor() {
         }
 
         setExtensions(extensions)
-    }, [filteredUsers, language, handleSelectionChange])
+    }, [filteredUsers, language, handleSelectionChange, isEnabled, autoCompleteEnabled, isAiBlocked])
 
     // Update remote users when filteredUsers changes
     useEffect(() => {
@@ -137,20 +170,22 @@ function Editor() {
     }, [filteredUsers])
 
     return (
-        <CodeMirror
-            ref={editorRef}
-            theme={editorThemes[theme]}
-            onChange={onCodeChange}
-            value={activeFile?.content}
-            extensions={extensions}
-            minHeight="100%"
-            maxWidth="100vw"
-            style={{
-                fontSize: fontSize + "px",
-                height: viewHeight,
-                position: "relative",
-            }}
-        />
+        <div className="flex-1 min-h-0 h-full w-full overflow-hidden relative">
+            <CodeMirror
+                ref={editorRef}
+                theme={editorThemes[theme]}
+                onChange={onCodeChange}
+                value={activeFile?.content}
+                extensions={extensions}
+                height="100%"
+                minHeight="100%"
+                maxWidth="100%"
+                style={{
+                    fontSize: fontSize + "px",
+                    height: "100%",
+                }}
+            />
+        </div>
     )
 }
 

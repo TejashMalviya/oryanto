@@ -12,7 +12,7 @@ function SplitterComponent({ children }: { children: ReactNode }) {
     const getGutter = () => {
         const gutter = document.createElement("div")
         gutter.className = "h-full cursor-e-resizer hidden md:block"
-        gutter.style.backgroundColor = "#e1e1ffb3"
+        gutter.style.backgroundColor = "#18181B"
         return gutter
     }
 
@@ -41,7 +41,7 @@ function SplitterComponent({ children }: { children: ReactNode }) {
     }
 
     const getGutterStyle = () => ({
-        width: "7px",
+        width: "4px",
         display: isSidebarOpen && !isMobile ? "block" : "none",
     })
 

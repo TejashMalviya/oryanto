@@ -25,12 +25,18 @@ const ViewButton = ({ viewName, icon }: ViewButtonProps) => {
         }
     }
 
+    const isActive = isSidebarOpen && activeView === viewName
+
     return (
         <div className="relative flex flex-col items-center">
             <button
                 onClick={() => handleViewClick(viewName)}
                 onMouseEnter={() => setShowTooltip(true)} // Show tooltip again on hover
-                className={`${buttonStyles.base} ${buttonStyles.hover}`}
+                className={`${buttonStyles.base} rounded-lg border-2 p-1.5 transition-all ${
+                    isActive
+                        ? "bg-white border-zinc-900 text-zinc-950 shadow-[2px_2px_0px_#18181B]"
+                        : "border-transparent text-zinc-900 hover:bg-white/60 hover:border-zinc-900"
+                }`}
                 {...(showTooltip && {
                     "data-tooltip-id": `tooltip-${viewName}`,
                     "data-tooltip-content": viewName,

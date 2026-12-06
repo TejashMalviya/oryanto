@@ -35,31 +35,32 @@ function ChatList() {
 
     return (
         <div
-            className="flex-grow overflow-auto rounded-md bg-darkHover p-2"
+            className="flex-grow overflow-auto rounded-xl border-2 border-zinc-900 bg-white/80 p-2.5"
             ref={messagesContainerRef}
             onScroll={handleScroll}
         >
             {/* Chat messages */}
             {messages.map((message, index) => {
+                const isMine = message.username === currentUser.username
                 return (
                     <div
                         key={index}
                         className={
-                            "mb-2 w-[80%] self-end break-words rounded-md bg-dark px-3 py-2" +
-                            (message.username === currentUser.username
-                                ? " ml-auto "
-                                : "")
+                            "mb-2 w-[82%] break-words rounded-lg border-2 border-zinc-900 px-3 py-2 text-xs shadow-[2px_2px_0px_#18181B]" +
+                            (isMine
+                                ? " ml-auto bg-[#FFD426] text-zinc-950"
+                                : " bg-white text-zinc-900")
                         }
                     >
-                        <div className="flex justify-between">
-                            <span className="text-xs text-primary">
+                        <div className="flex justify-between gap-2 border-b border-zinc-900/15 pb-1">
+                            <span className="text-[11px] font-extrabold text-zinc-950">
                                 {message.username}
                             </span>
-                            <span className="text-xs text-white">
+                            <span className="text-[10px] font-mono text-zinc-600">
                                 {message.timestamp}
                             </span>
                         </div>
-                        <p className="py-1">{message.message}</p>
+                        <p className="pt-1 font-medium">{message.message}</p>
                     </div>
                 )
             })}

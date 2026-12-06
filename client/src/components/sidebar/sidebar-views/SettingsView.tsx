@@ -61,7 +61,7 @@ function SettingsView() {
                 <select
                     value={fontSize}
                     onChange={handleFontSizeChange}
-                    className="rounded-md border-none bg-darkHover px-4 py-2 text-white outline-none"
+                    className="rounded-lg border-2 border-zinc-900 bg-white px-3.5 py-2 text-sm font-bold text-zinc-950 outline-none shadow-[2px_2px_0px_#18181B]"
                     title="Font Size"
                 >
                     {[...Array(13).keys()].map((size) => {
@@ -88,7 +88,7 @@ function SettingsView() {
                 title="Language"
             />
             {/* Show GitHub corner option */}
-            <div className="mt-4 flex w-full items-center justify-between">
+            <div className="mt-4 flex w-full items-center justify-between text-sm font-semibold text-zinc-900">
                 <label>Show github corner</label>
                 <label className="relative inline-flex cursor-pointer items-center">
                     <input
@@ -97,11 +97,11 @@ function SettingsView() {
                         onChange={handleShowGitHubCornerChange}
                         checked={showGitHubCorner}
                     />
-                    <div className="peer h-6 w-12 rounded-full bg-darkHover outline-none duration-100 after:absolute after:left-1 after:top-1 after:flex after:h-4 after:w-4 after:items-center after:justify-center after:rounded-full after:bg-white after:font-bold after:outline-none after:duration-500 peer-checked:after:translate-x-6 peer-checked:after:border-white peer-focus:outline-none"></div>
+                    <div className="peer h-6 w-12 rounded-full border-2 border-zinc-900 bg-zinc-200 peer-checked:bg-[#FFD426] outline-none duration-100 after:absolute after:left-1 after:top-1 after:flex after:h-4 after:w-4 after:items-center after:justify-center after:rounded-full after:border after:border-zinc-900 after:bg-white after:outline-none after:duration-300 peer-checked:after:translate-x-6 peer-focus:outline-none"></div>
                 </label>
             </div>
             <button
-                className="mt-auto w-full rounded-md border-none bg-darkHover px-4 py-2 text-white outline-none"
+                className="mt-auto w-full rounded-lg border-2 border-zinc-900 bg-[#FFD426] hover:bg-[#f5c70f] px-4 py-2 text-sm font-bold text-zinc-950 shadow-[3px_3px_0px_#18181B] active:translate-y-0.5 active:shadow-none transition-all"
                 onClick={resetSettings}
             >
                 Reset to default

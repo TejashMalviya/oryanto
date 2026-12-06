@@ -1,15 +1,15 @@
 import ChatsView from "@/components/sidebar/sidebar-views/ChatsView"
 import CopilotView from "@/components/sidebar/sidebar-views/CopilotView"
 import FilesView from "@/components/sidebar/sidebar-views/FilesView"
-import RunView from "@/components/sidebar/sidebar-views/RunView"
 import SettingsView from "@/components/sidebar/sidebar-views/SettingsView"
 import UsersView from "@/components/sidebar/sidebar-views/UsersView"
+import ProctorView from "@/components/sidebar/sidebar-views/ProctorView"
 import useWindowDimensions from "@/hooks/useWindowDimensions"
 import { VIEWS, ViewContext as ViewContextType } from "@/types/view"
 import { ReactNode, createContext, useContext, useState } from "react"
 import { IoSettingsOutline } from "react-icons/io5"
-import { LuFiles, LuSparkles } from "react-icons/lu"
-import { PiChats, PiPlay, PiUsers } from "react-icons/pi"
+import { LuFiles, LuCode2, LuShieldAlert } from "react-icons/lu"
+import { PiChats, PiUsers } from "react-icons/pi"
 
 const ViewContext = createContext<ViewContextType | null>(null)
 
@@ -31,15 +31,15 @@ function ViewContextProvider({ children }: { children: ReactNode }) {
         [VIEWS.SETTINGS]: <SettingsView />,
         [VIEWS.COPILOT]: <CopilotView />,
         [VIEWS.CHATS]: <ChatsView />,
-        [VIEWS.RUN]: <RunView />,
+        [VIEWS.PROCTOR]: <ProctorView />,
     })
     const [viewIcons] = useState({
         [VIEWS.FILES]: <LuFiles size={28} />,
         [VIEWS.CLIENTS]: <PiUsers size={30} />,
         [VIEWS.SETTINGS]: <IoSettingsOutline size={28} />,
         [VIEWS.CHATS]: <PiChats size={30} />,
-        [VIEWS.COPILOT]: <LuSparkles size={28} />,
-        [VIEWS.RUN]: <PiPlay size={28} />,
+        [VIEWS.COPILOT]: <LuCode2 size={24} />,
+        [VIEWS.PROCTOR]: <LuShieldAlert size={28} />,
     })
 
     return (
